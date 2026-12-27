@@ -2,130 +2,622 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SAPA — Menyapa dari jauh, terasa dekat.</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SAPA — DND.Lab Hub</title>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SAPA">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png?v=2">
   <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1c1c1e;
+      --muted: #6e6e73;
+      --accent: #e84c6c;
+      --accent-soft: #fdecef;
+      --border: #e5e5ea;
+      --ok: #28a745;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #FAF7F2;
-      color: #26221F;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
     }
-    .font-serif-display {
-      font-family: 'Instrument Serif', serif;
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
     }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 22px; letter-spacing: 0.4px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #a1a1aa; }
+    .dot.online { background: var(--ok); }
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+    textarea, input[type="text"], select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fafafa;
+      color: var(--text);
+      outline: none;
+    }
+    textarea:focus, input[type="text"]:focus { border-color: var(--accent); background: #fff; }
+    textarea { min-height: 88px; resize: none; }
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fafafa;
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .chip span { display: block; font-size: 18px; margin-bottom: 2px; }
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-soft {
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-top: 10px;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .screen-preview {
+      background: #141418;
+      color: #fff;
+      border-radius: 16px;
+      padding: 20px 14px;
+      text-align: center;
+      margin-bottom: 14px;
+      border: 3px solid #2b2b33;
+    }
+    .screen-preview .emoji { font-size: 30px; margin-bottom: 6px; }
+    .screen-preview .msg { font-size: 15px; font-weight: 500; word-break: break-word; }
+    .photo-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .file-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      border: 1.5px dashed var(--accent);
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #fotoInput { display: none; }
+    #canvasPreview {
+      width: 100%;
+      max-width: 320px;
+      border-radius: 14px;
+      border: 2px solid #2b2b33;
+      margin: 0 auto;
+      display: none;
+    }
+    .photo-meta {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      display: none;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f0f3;
+      font-size: 14px;
+    }
+    .row:last-child { border-bottom: none; }
+    .badge {
+      font-size: 11px; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px;
+      background: #f0f0f3; color: var(--muted);
+    }
+    .badge.open { background: #e8f7ec; color: var(--ok); }
+    .badge.closed { background: var(--accent-soft); color: var(--accent); }
+    .log-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f0f3;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-top {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--muted); margin-bottom: 4px;
+    }
+    .log-msg { font-size: 14px; font-weight: 500; }
+    .dock {
+      position: fixed;
+      left: 50%; transform: translateX(-50%);
+      bottom: 14px;
+      width: calc(100% - 28px);
+      max-width: 412px;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 26px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.10);
+    }
+    .dock button {
+      border: none;
+      background: transparent;
+      border-radius: 18px;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .dock button span { display: block; font-size: 18px; margin-bottom: 2px; }
+    .dock button.active { background: var(--accent-soft); color: var(--accent); }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .toast {
+      position: fixed;
+      top: 16px; left: 50%; transform: translateX(-50%);
+      background: #1c1c1e; color: #fff;
+      padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 500;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+    label.field { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
   </style>
 </head>
-<body class="antialiased selection:bg-[#E8D8C8] selection:text-[#26221F]">
+<body>
+  <div id="toast" class="toast"></div>
 
-  <!-- Navbar -->
-  <header class="max-w-5xl mx-auto px-6 py-6 flex items-center justify-between">
-    <a href="#" class="text-lg font-semibold tracking-tight">
-      sapa<span class="text-[#B86B4B]">.</span>menyapa
-    </a>
-    <a href="#batch" class="text-sm font-medium border border-[#26221F]/20 rounded-full px-4 py-1.5 hover:bg-[#26221F] hover:text-[#FAF7F2] transition">
-      Batch 01
-    </a>
-  </header>
-
-  <!-- Hero Section -->
-  <main class="max-w-5xl mx-auto px-6 pt-12 pb-20">
-    <div class="text-center max-w-2xl mx-auto space-y-6">
-      <div class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#8C523B] bg-[#F2E9DF] px-3.5 py-1.5 rounded-full">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#B86B4B] animate-pulse"></span>
-        Segera Hadir · Edisi Terbatas
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <h1 id="deviceTitle">SAPA</h1>
+        <p id="deviceSub">ID: SAPA-001 • DND.Lab Hub</p>
       </div>
-
-      <h1 class="font-serif-display text-5xl sm:text-7xl leading-[1.05] tracking-tight text-[#1E1A17]">
-        Menyapa dari jauh,<br />
-        <span class="italic text-[#B86B4B]">terasa dekat.</span>
-      </h1>
-
-      <p class="text-base sm:text-lg text-[#5C534D] leading-relaxed max-w-xl mx-auto">
-        Kotak pesan kecil di meja kerja atau kamar mereka. Saat kamu kirim pesan dari HP, logo hati akan berputar—tanda ada sapaan hangat yang menunggu untuk dibuka.
-      </p>
-
-      <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-        <!-- Ganti nomor WA di bawah ini -->
-        <a href="https://wa.me/6281234567890?text=Halo%20SAPA,%20saya%20mau%20ikut%20daftar%20tunggu%20Batch%2001"
-           target="_blank"
-           class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-[#26221F] text-[#FAF7F2] text-sm font-medium hover:bg-[#B86B4B] transition shadow-sm">
-          Gabung Daftar Tunggu
-        </a>
-        <a href="#cara-kerja"
-           class="w-full sm:w-auto px-7 py-3.5 rounded-full border border-[#26221F]/20 text-sm font-medium hover:border-[#26221F] transition">
-          Lihat Cara Kerja
-        </a>
+      <div class="status-pill">
+        <span id="onlineDot" class="dot"></span>
+        <span id="onlineText">Memuat...</span>
       </div>
     </div>
 
-    <!-- Visual Placeholder Produk -->
-    <div class="mt-14 max-w-3xl mx-auto rounded-3xl overflow-hidden bg-[#EFE8DE] border border-[#26221F]/10 aspect-[16/10] flex flex-col items-center justify-center p-8 text-center">
-      <div class="w-16 h-16 rounded-2xl bg-[#FAF7F2] shadow-sm flex items-center justify-center mb-4">
-        <svg class="w-8 h-8 text-[#B86B4B]" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-        </svg>
+    <!-- TAB 1: KIRIM PESAN & FOTO -->
+    <div id="tab-send" class="tab active">
+      <div class="screen-preview">
+        <div id="previewEmoji" class="emoji">❤️</div>
+        <div id="previewMsg" class="msg">Kangen kamu hari ini</div>
       </div>
-      <p class="font-serif-display text-2xl text-[#26221F]">SAPA Lovebox v1</p>
-      <p class="text-sm text-[#6E635B] mt-1">Foto prototipe perdana segera ditampilkan di sini</p>
+
+      <div class="card">
+        <h2>Kirim Pesan ke Layar 2.8"</h2>
+        <textarea id="msgInput" placeholder="Tulis pesan manis singkat...">Kangen kamu hari ini</textarea>
+
+        <div class="chips" id="animChips">
+          <div class="chip active" data-anim="HEART" data-emoji="❤️"><span>❤️</span>Hati</div>
+          <div class="chip" data-anim="HUG" data-emoji="🤗"><span>🤗</span>Peluk</div>
+          <div class="chip" data-anim="MISS" data-emoji="🥺"><span>🥺</span>Kangen</div>
+          <div class="chip" data-anim="MORNING" data-emoji="☀️"><span>☀️</span>Pagi</div>
+          <div class="chip" data-anim="NIGHT" data-emoji="🌙"><span>🌙</span>Malam</div>
+          <div class="chip" data-anim="SPARKLE" data-emoji="✨"><span>✨</span>Semangat</div>
+        </div>
+
+        <button id="btnSend" class="btn btn-primary" onclick="sendMessage()">Kirim Pesan</button>
+        <button id="btnServo" class="btn btn-soft" onclick="triggerServo()">💖 Goyang Hati (Servo SG90)</button>
+      </div>
+
+      <!-- KARTU BARU: KIRIM FOTO 320x240 -->
+      <div class="card">
+        <h2>Kirim Foto ke Layar (320×240)</h2>
+        <div class="photo-box">
+          <label for="fotoInput" class="file-label">📷 Pilih Foto dari Galeri</label>
+          <input type="file" id="fotoInput" accept="image/*" />
+          <canvas id="canvasPreview" width="320" height="240"></canvas>
+          <div id="photoMeta" class="photo-meta"></div>
+          <button id="btnSendPhoto" class="btn btn-primary" onclick="sendPhoto()" disabled>Kirim Foto ke SAPA</button>
+        </div>
+      </div>
     </div>
 
-    <!-- Cara Kerja (3 Langkah) -->
-    <section id="cara-kerja" class="mt-24">
-      <div class="text-center mb-12">
-        <p class="text-xs uppercase tracking-widest text-[#8C523B] mb-2">Cara Kerja</p>
-        <h2 class="font-serif-display text-4xl text-[#1E1A17]">Sederhana, tanpa ribet.</h2>
+    <!-- TAB 2: STATUS & RIWAYAT -->
+    <div id="tab-status" class="tab">
+      <div class="card">
+        <h2>Status Kotak</h2>
+        <div class="row">
+          <span>Koneksi Wi-Fi</span>
+          <span id="statusWifi" class="badge">-</span>
+        </div>
+        <div class="row">
+          <span>Tutup Magnet Atas</span>
+          <span id="statusLid" class="badge closed">TERTUTUP</span>
+        </div>
+        <div class="row">
+          <span>Kecerahan Layar</span>
+          <span id="statusBright">-</span>
+        </div>
+        <button class="btn btn-soft" onclick="loadStatus(true)">↻ Segarkan Status</button>
       </div>
 
-      <div class="grid sm:grid-cols-3 gap-6">
-        <div class="p-6 rounded-2xl bg-[#F4EFE8] border border-[#26221F]/5">
-          <span class="text-xs font-semibold text-[#B86B4B]">01</span>
-          <h3 class="font-medium text-lg mt-3 mb-2">Tulis dari HP</h3>
-          <p class="text-sm text-[#5C534D] leading-relaxed">
-            Kirim catatan singkat atau sapaan manis lewat halaman web khusus tanpa perlu instal aplikasi berat.
-          </p>
-        </div>
-
-        <div class="p-6 rounded-2xl bg-[#F4EFE8] border border-[#26221F]/5">
-          <span class="text-xs font-semibold text-[#B86B4B]">02</span>
-          <h3 class="font-medium text-lg mt-3 mb-2">Hati Berputar</h3>
-          <p class="text-sm text-[#5C534D] leading-relaxed">
-            Logo hati di bagian depan SAPA Lovebox otomatis berputar pelan untuk memberi tahu ada pesan baru.
-          </p>
-        </div>
-
-        <div class="p-6 rounded-2xl bg-[#F4EFE8] border border-[#26221F]/5">
-          <span class="text-xs font-semibold text-[#B86B4B]">03</span>
-          <h3 class="font-medium text-lg mt-3 mb-2">Buka &amp; Baca</h3>
-          <p class="text-sm text-[#5C534D] leading-relaxed">
-            Saat tutupnya dibuka, layar langsung menampilkan pesanmu—dan putaran hati berhenti secara otomatis.
-          </p>
-        </div>
+      <div class="card">
+        <h2>Riwayat Pesan Terkirim</h2>
+        <div id="logList"><p style="font-size:13px;color:var(--muted);margin:0;">Belum ada riwayat.</p></div>
       </div>
-    </section>
+    </div>
 
-    <!-- Info Batch 01 -->
-    <section id="batch" class="mt-24 p-8 sm:p-12 rounded-3xl bg-[#26221F] text-[#FAF7F2] text-center">
-      <p class="text-xs uppercase tracking-widest text-[#D8A48F] mb-3">Coming Next</p>
-      <h2 class="font-serif-display text-4xl sm:text-5xl mb-4">Dirakit terbatas per batch.</h2>
-      <p class="text-sm sm:text-base text-[#C9C0B8] max-w-lg mx-auto leading-relaxed mb-8">
-        Dimulai dari <strong class="text-white font-medium">SAPA Lovebox v1</strong> dan akan disusul versi saku <strong class="text-white font-medium">SAPA Keychain</strong>.
-      </p>
-      <a href="https://wa.me/6281234567890?text=Halo%20SAPA,%20kabari%20saya%20kalau%20Batch%2001%20sudah%20dibuka"
-         target="_blank"
-         class="inline-block px-7 py-3.5 rounded-full bg-[#FAF7F2] text-[#26221F] text-sm font-medium hover:bg-[#E8D8C8] transition">
-        Tanya &amp; Kabari Saya
-      </a>
-    </section>
-  </main>
+    <!-- TAB 3: PENGATURAN -->
+    <div id="tab-settings" class="tab">
+      <div class="card">
+        <h2>Perangkat (Multi-Device)</h2>
+        <label class="field">Pilih / Masukkan Device ID</label>
+        <input id="deviceIdInput" type="text" value="SAPA-001" placeholder="Contoh: SAPA-001" />
 
-  <footer class="max-w-5xl mx-auto px-6 py-10 border-t border-[#26221F]/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6E635B]">
-    <p>&copy; 2026 <strong class="text-[#26221F] font-medium">sapamenyapa.id</strong> — All rights reserved.</p>
-    <p>Dirancang &amp; dirakit di Indonesia.</p>
-  </footer>
+        <label class="field">Nama Panggilan Kotak</label>
+        <input id="deviceNameInput" type="text" value="SAPA Utama" placeholder="Contoh: SAPA Kamu" />
 
+        <label class="field">Kecerahan Layar: <strong id="brightVal">80%</strong></label>
+        <input id="brightRange" type="range" min="10" max="100" value="80" oninput="document.getElementById('brightVal').textContent = this.value + '%'" />
+
+        <label class="field">Mode Malam</label>
+        <select id="nightMode">
+          <option value="OFF">Nonaktif</option>
+          <option value="ON">Aktif (Redup otomatis)</option>
+        </select>
+
+        <button class="btn btn-primary" style="margin-top:14px;" onclick="saveSettings()">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING BOTTOM DOCK -->
+  <div class="dock">
+    <button class="active" onclick="switchTab('send', this)"><span>💌</span>Kirim</button>
+    <button onclick="switchTab('status', this)"><span>📊</span>Status</button>
+    <button onclick="switchTab('settings', this)"><span>⚙️</span>Atur</button>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwcIDoHDOHflcS6ixUNwaVwV8c1dTbkyGpLp74zMWIJs299y4mF2DEhvHnnli3DsyqQcw/exec";
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlDeviceId = urlParams.get("id");
+    let currentDeviceId = (urlDeviceId || localStorage.getItem("sapa_device_id") || "SAPA-001").trim().toUpperCase();
+    if (urlDeviceId) {
+      localStorage.setItem("sapa_device_id", currentDeviceId);
+    }
+
+    let selectedAnim = "HEART";
+    let selectedEmoji = "❤️";
+    let base64Foto = "";
+
+    const deviceInput = document.getElementById("deviceIdInput");
+    deviceInput.value = currentDeviceId;
+    if (urlDeviceId) {
+      deviceInput.readOnly = true;
+      deviceInput.style.opacity = "0.7";
+      deviceInput.style.cursor = "not-allowed";
+    }
+    document.getElementById("deviceSub").textContent = "ID: " + currentDeviceId + " • Siap Kirim";
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      document.querySelectorAll(".dock button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (name === "status") loadStatus(false);
+    }
+
+    // Preview langsung saat ketik & pilih animasi
+    document.getElementById("msgInput").addEventListener("input", (e) => {
+      document.getElementById("previewMsg").textContent = e.target.value || "Tulis pesan...";
+    });
+
+    document.querySelectorAll("#animChips .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#animChips .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        selectedAnim = chip.dataset.anim;
+        selectedEmoji = chip.dataset.emoji;
+        document.getElementById("previewEmoji").textContent = selectedEmoji;
+      });
+    });
+
+    // Resize & Crop otomatis foto ke 320x240 JPEG Base64 (< 42.000 karakter)
+    document.getElementById("fotoInput").addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.getElementById("canvasPreview");
+          const ctx = canvas.getContext("2d");
+
+          const targetW = 320, targetH = 240;
+          const scale = Math.max(targetW / img.width, targetH / img.height);
+          const sw = targetW / scale;
+          const sh = targetH / scale;
+          const sx = (img.width - sw) / 2;
+          const sy = (img.height - sh) / 2;
+
+          ctx.fillStyle = "#000";
+          ctx.fillRect(0, 0, targetW, targetH);
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+          canvas.style.display = "block";
+
+          let kualitas = 0.55;
+          let dataUrl = canvas.toDataURL("image/jpeg", kualitas);
+          base64Foto = dataUrl.split(",")[1];
+
+          while (base64Foto.length > 42000 && kualitas > 0.2) {
+            kualitas -= 0.1;
+            dataUrl = canvas.toDataURL("image/jpeg", kualitas);
+            base64Foto = dataUrl.split(",")[1];
+          }
+
+          const kb = Math.round((base64Foto.length * 0.75) / 1024);
+          const meta = document.getElementById("photoMeta");
+          meta.style.display = "block";
+          meta.textContent = `Siap dikirim • 320×240 px (~${kb} KB)`;
+          document.getElementById("btnSendPhoto").disabled = false;
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Helper POST ke Google Apps Script (hindari preflight CORS dengan text/plain)
+    async function postAPI(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function sendMessage() {
+      const btn = document.getElementById("btnSend");
+      const pesan = document.getElementById("msgInput").value.trim();
+      if (!pesan) return showToast("Pesan tidak boleh kosong");
+
+      btn.disabled = true;
+      btn.textContent = "Mengirim...";
+      try {
+        const data = await postAPI({
+          action: "sendCommand",
+          deviceId: currentDeviceId,
+          tipe: "SAPA",
+          aksi: "MESSAGE",
+          pesan: pesan,
+          animasi: selectedAnim
+        });
+        if (data.ok) {
+          showToast("Pesan terkirim ke SAPA!");
+          loadStatus(false);
+        } else {
+          showToast("Gagal: " + (data.error || "Unknown"));
+        }
+      } catch (e) {
+        showToast("Koneksi gagal, cek jaringan");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kirim Pesan";
+      }
+    }
+
+    async function sendPhoto() {
+      if (!base64Foto) return showToast("Pilih foto dulu ya!");
+      const btn = document.getElementById("btnSendPhoto");
+      btn.disabled = true;
+      btn.textContent = "Mengirim foto...";
+
+      try {
+        const data = await postAPI({
+          action: "sendCommand",
+          deviceId: currentDeviceId,
+          tipe: "SAPA",
+          aksi: "PHOTO",
+          pesan: base64Foto,
+          animasi: selectedAnim
+        });
+        if (data.ok) {
+          showToast("Foto terkirim ke SAPA!");
+          loadStatus(false);
+        } else {
+          showToast("Gagal: " + (data.error || "Unknown"));
+        }
+      } catch (e) {
+        showToast("Koneksi gagal, cek jaringan");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kirim Foto ke SAPA";
+      }
+    }
+
+    async function triggerServo() {
+      const btn = document.getElementById("btnServo");
+      btn.disabled = true;
+      try {
+        const data = await postAPI({
+          action: "sendCommand",
+          deviceId: currentDeviceId,
+          tipe: "SAPA",
+          aksi: "SERVO",
+          pesan: "Hati digoyangkan",
+          animasi: selectedAnim
+        });
+        showToast(data.ok ? "Sinyal goyang hati dikirim!" : "Gagal mengirim sinyal");
+      } catch (e) {
+        showToast("Koneksi gagal");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function saveSettings() {
+      const newId = document.getElementById("deviceIdInput").value.trim() || "SAPA-001";
+      const nama = document.getElementById("deviceNameInput").value.trim() || newId;
+      const kecerahan = Number(document.getElementById("brightRange").value);
+      const modeMalam = document.getElementById("nightMode").value;
+
+      currentDeviceId = newId;
+      localStorage.setItem("sapa_device_id", currentDeviceId);
+      document.getElementById("deviceSub").textContent = "ID: " + currentDeviceId + " • DND.Lab Hub";
+
+      try {
+        const data = await postAPI({
+          action: "updateSettings",
+          deviceId: currentDeviceId,
+          nama: nama,
+          kecerahan: kecerahan,
+          modeMalam: modeMalam
+        });
+        if (data.ok) {
+          document.getElementById("deviceTitle").textContent = nama;
+          showToast("Pengaturan tersimpan!");
+        } else {
+          showToast(data.error || "Device ID belum terdaftar");
+        }
+      } catch (e) {
+        showToast("Gagal menyimpan ke server");
+      }
+    }
+
+    async function loadStatus(notify) {
+      try {
+        const res = await fetch(`${API_URL}?action=getStatus&deviceId=${encodeURIComponent(currentDeviceId)}`);
+        const data = await res.json();
+        if (!data.ok) return;
+
+        const dev = data.device;
+        const dot = document.getElementById("onlineDot");
+        const onlineText = document.getElementById("onlineText");
+        const statusWifi = document.getElementById("statusWifi");
+        const statusLid = document.getElementById("statusLid");
+
+        if (dev) {
+          document.getElementById("deviceTitle").textContent = dev.nama || "SAPA";
+          document.getElementById("deviceNameInput").value = dev.nama || "SAPA";
+          document.getElementById("brightRange").value = dev.kecerahan ?? 80;
+          document.getElementById("brightVal").textContent = (dev.kecerahan ?? 80) + "%";
+          document.getElementById("statusBright").textContent = (dev.kecerahan ?? 80) + "%";
+          document.getElementById("nightMode").value = dev.modeMalam || "OFF";
+
+          if (dev.online) {
+            dot.classList.add("online");
+            onlineText.textContent = "Online";
+            statusWifi.textContent = "ONLINE";
+            statusWifi.className = "badge open";
+          } else {
+            dot.classList.remove("online");
+            onlineText.textContent = "Offline";
+            statusWifi.textContent = "OFFLINE";
+            statusWifi.className = "badge";
+          }
+
+          if (dev.tutupStatus === "OPEN") {
+            statusLid.textContent = "TERBUKA";
+            statusLid.className = "badge open";
+          } else {
+            statusLid.textContent = "TERTUTUP";
+            statusLid.className = "badge closed";
+          }
+        }
+
+        const logList = document.getElementById("logList");
+        if (data.logs && data.logs.length > 0) {
+          logList.innerHTML = data.logs.map(item => `
+            <div class="log-item">
+              <div class="log-top">
+                <span>${item.aksi} • ${item.animasi}</span>
+                <span>${item.status}</span>
+              </div>
+              <div class="log-msg">${item.aksi === "PHOTO" ? "📷 Foto dikirim ke layar" : (item.pesan || "-")}</div>
+            </div>
+          `).join("");
+        } else {
+          logList.innerHTML = '<p style="font-size:13px;color:var(--muted);margin:0;">Belum ada riwayat.</p>';
+        }
+
+        if (notify) showToast("Status diperbarui");
+      } catch (e) {
+        if (notify) showToast("Gagal memuat status");
+      }
+    }
+
+    loadStatus(false);
+  </script>
 </body>
 </html>
